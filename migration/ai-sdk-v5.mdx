@@ -1,0 +1,135 @@
+---
+title: "Migrating to AI SDK v5"
+description: "Upgrade guide for migrating from AI SDK v4 to v5 with @cloudflare/ai-chat"
+---
+
+This guide covers the changes needed when upgrading from AI SDK v4 to v5 with `@cloudflare/ai-chat`.
+
+<Note>
+If you are on AI SDK v5 and upgrading to v6, see the [v6 migration guide](/migration/ai-sdk-v6) instead.
+</Note>
+
+## Message format: `content` to `parts`
+
+The biggest change. Messages now use a `parts` array instead of a `content` string:
+
+<CodeGroup>
+```typescript v4
+const message = { id: "1", role: "user", content: "Hello" };
+```
+
+```typescript v5
+const message = {
+  id: "1",
+  role: "user",
+  parts: [{ type: "text", text: "Hello" }]
+};
+```
+</CodeGroup>
+
+<Note>
+**You do not need to migrate stored messages manually.** `AIChatAgent` automatically transforms legacy messages on load via `autoTransformMessages()`. This handles v4 `content` strings, tool invocations, reasoning parts, file data, and malformed formats.
+</Note>
+
+## Import changes
+
+<CodeGroup>
+```typescript v4
+import type { Message } from "ai";
+import { useChat } from "ai/react";
+```
+
+```typescript v5
+import type { UIMessage } from "ai";
+import { useChat } from "@ai-sdk/react";
+```
+</CodeGroup>
+
+## Tool definitions: `parameters` to `inputSchema`
+
+<CodeGroup>
+```typescript v4
+const tools = {
+  weather: {
+    description: "Get weather",
+    parameters: z.object({ city: z.string() }),
+    execute: async ({ city }) => fetchWeather(city)
+  }
+};
+```
+
+```typescript v5
+const tools = {
+  weather: {
+    description: "Get weather",
+    inputSchema: z.object({ city: z.string() }),
+    execute: async ({ city }) => fetchWeather(city)
+  }
+};
+```
+</CodeGroup>
+
+## Streaming events
+
+v5 adds `text-start` and `text-end` events around text deltas, and renames `textDelta` to `delta`:
+
+<CodeGroup>
+```typescript v4
+chunk.type === "text-delta" && chunk.textDelta;
+```
+
+```typescript v5
+chunk.type === "text-delta" && chunk.delta;
+// Plus new: "text-start" and "text-end" events
+```
+</CodeGroup>
+
+## Migration checklist
+
+<Steps>
+  <Step title="Update dependencies">
+    ```bash
+    npm update agents ai
+    ```
+  </Step>
+  
+  <Step title="Update type imports">
+    Replace `import type { Message }` with `import type { UIMessage }`
+  </Step>
+  
+  <Step title="Update React imports">
+    Replace `"ai/react"` imports with `"@ai-sdk/react"`
+  </Step>
+  
+  <Step title="Update tool definitions">
+    Rename `parameters` to `inputSchema` in tool definitions
+  </Step>
+  
+  <Step title="Type check">
+    ```bash
+    npm run typecheck
+    ```
+    Fix any remaining type errors
+  </Step>
+  
+  <Step title="Test your application">
+    Legacy stored messages are migrated automatically
+  </Step>
+</Steps>
+
+## Migration utilities (deprecated)
+
+These are available but rarely needed since migration is automatic:
+
+```typescript
+import {
+  autoTransformMessages, // Used internally by AIChatAgent
+  migrateMessagesToUIFormat, // Deprecated -- use autoTransformMessages
+  analyzeCorruption // Deprecated -- debugging only
+} from "@cloudflare/ai-chat/ai-chat-v5-migration";
+```
+
+## Further reading
+
+- [Official AI SDK v5 migration guide](https://ai-sdk.dev/docs/migration-guides/migration-guide-5-0)
+- [v6 migration guide](/migration/ai-sdk-v6) (if upgrading further)

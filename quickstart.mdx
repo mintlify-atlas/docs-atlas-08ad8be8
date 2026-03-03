@@ -1,80 +1,337 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Build your first AI agent in 10 minutes"
 ---
 
-## Get started in three steps
+<Note>
+**What you'll build:** A counter agent with persistent state that syncs to a React frontend in real-time.
 
-Get your documentation site running locally and make your first customization.
+**Time:** ~10 minutes
+</Note>
 
-### Step 1: Set up your local environment
+## Create a New Project
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
+Use the Cloudflare agents starter template to scaffold a new project:
+
+```bash
+npm create cloudflare@latest -- --template cloudflare/agents-starter
+cd my-agent
+npm install
+```
+
+This creates a project with:
+
+- `src/server.ts` - Your agent code
+- `src/client.tsx` - React frontend
+- `wrangler.jsonc` - Cloudflare configuration
+
+<Steps>
+  <Step title="Start the dev server">
+    ```bash
+    npm run dev
+    ```
     
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    Open [http://localhost:5173](http://localhost:5173) to see your agent in action.
+  </Step>
+</Steps>
 
-### Step 2: Deploy your changes
+## Your First Agent
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+Let's build a simple counter agent from scratch. Replace `src/server.ts`:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+```typescript src/server.ts
+import { Agent, routeAgentRequest, callable } from "agents";
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+// Define the state shape
+type CounterState = {
+  count: number;
+};
 
-### Step 3: Go live
+// Create the agent
+export class Counter extends Agent<Env, CounterState> {
+  // Initial state for new instances
+  initialState: CounterState = { count: 0 };
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+  // Methods marked with @callable can be called from the client
+  @callable()
+  increment() {
+    this.setState({ count: this.state.count + 1 });
+    return this.state.count;
+  }
 
-## Next steps
+  @callable()
+  decrement() {
+    this.setState({ count: this.state.count - 1 });
+    return this.state.count;
+  }
 
-Now that you have your docs running, explore these key features:
+  @callable()
+  reset() {
+    this.setState({ count: 0 });
+  }
+}
 
-<CardGroup cols={2}>
+// Route requests to agents
+export default {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    return (
+      (await routeAgentRequest(request, env)) ??
+      new Response("Not found", { status: 404 })
+    );
+  }
+};
+```
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
+<Warning>
+Methods must be decorated with `@callable()` to be invoked from clients.
+</Warning>
 
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
+### Configure the Agent
 
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
+Update `wrangler.jsonc` to register the agent:
 
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+```jsonc wrangler.jsonc
+{
+  "name": "my-agent",
+  "main": "src/server.ts",
+  "compatibility_date": "2025-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "Counter",
+        "class_name": "Counter"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["Counter"]
+    }
+  ]
+}
+```
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+- `name` in bindings becomes the property on `env` (e.g., `env.Counter`)
+- `class_name` must match your exported class name exactly
+- `new_sqlite_classes` enables SQLite storage for state persistence
 </Note>
+
+## Connect from React
+
+Replace `src/client.tsx` to connect to your agent:
+
+```tsx src/client.tsx
+import { useState } from "react";
+import { useAgent } from "agents/react";
+
+// Match your agent's state type
+type CounterState = {
+  count: number;
+};
+
+export default function App() {
+  const [count, setCount] = useState(0);
+
+  // Connect to the Counter agent
+  const agent = useAgent<CounterState>({
+    agent: "Counter",
+    onStateUpdate: (state) => setCount(state.count)
+  });
+
+  return (
+    <div style={{ padding: "2rem", fontFamily: "system-ui" }}>
+      <h1>Counter Agent</h1>
+      <p style={{ fontSize: "3rem" }}>{count}</p>
+      <div style={{ display: "flex", gap: "1rem" }}>
+        <button onClick={() => agent.stub.decrement()}>-</button>
+        <button onClick={() => agent.stub.reset()}>Reset</button>
+        <button onClick={() => agent.stub.increment()}>+</button>
+      </div>
+    </div>
+  );
+}
+```
+
+### Key Concepts
+
+<CardGroup cols={3}>
+  <Card title="useAgent" icon="hook">
+    Connects to your agent via WebSocket
+  </Card>
+  <Card title="onStateUpdate" icon="arrows-rotate">
+    Fires whenever the agent's state changes
+  </Card>
+  <Card title="agent.stub" icon="function">
+    Calls methods marked with `@callable()` on your agent
+  </Card>
+</CardGroup>
+
+## What Just Happened?
+
+When you clicked the button:
+
+<Steps>
+  <Step title="Client called agent.stub.increment()">
+    The call is sent over WebSocket to the agent
+  </Step>
+  <Step title="Agent ran increment()">
+    Updated state with `setState()`
+  </Step>
+  <Step title="State persisted to SQLite">
+    Happens automatically on every `setState()` call
+  </Step>
+  <Step title="Broadcast sent to all clients">
+    All connected clients receive the state update
+  </Step>
+  <Step title="React updated via onStateUpdate">
+    Your UI re-renders with the new state
+  </Step>
+</Steps>
+
+```mermaid
+graph LR
+    A[Browser React] <-->|WebSocket| B[Agent Counter]
+    B --> C[SQLite State]
+```
+
+## Understanding Agent Instances
+
+<AccordionGroup>
+  <Accordion title="Agent instance" icon="cube">
+    Each unique name gets its own agent. `Counter:user-123` is separate from `Counter:user-456`
+  </Accordion>
+  <Accordion title="Persistent state" icon="database">
+    State survives restarts, deploys, and hibernation. It's stored in SQLite
+  </Accordion>
+  <Accordion title="Real-time sync" icon="bolt">
+    All clients connected to the same agent receive state updates instantly
+  </Accordion>
+  <Accordion title="Hibernation" icon="moon">
+    When no clients are connected, the agent hibernates (no cost). It wakes on the next request
+  </Accordion>
+</AccordionGroup>
+
+## Connect from Vanilla JS
+
+If you're not using React:
+
+```typescript
+import { AgentClient } from "agents/client";
+
+const agent = new AgentClient({
+  agent: "Counter",
+  name: "my-counter", // optional, defaults to "default"
+  onStateUpdate: (state) => {
+    console.log("New count:", state.count);
+  }
+});
+
+// Call methods
+await agent.call("increment");
+await agent.call("reset");
+```
+
+## Deploy to Cloudflare
+
+When you're ready to deploy:
+
+```bash
+npm run deploy
+```
+
+Your agent is now live on Cloudflare's global network, running close to your users.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Agent not found / 404 errors" icon="triangle-exclamation">
+    Make sure:
+    
+    1. Agent class is exported from your server file
+    2. `wrangler.jsonc` has the binding and migration
+    3. Agent name in client matches the class name (case-insensitive)
+  </Accordion>
+
+  <Accordion title="State not syncing" icon="triangle-exclamation">
+    Check that:
+    
+    1. You're calling `this.setState()`, not mutating `this.state` directly
+    2. The `onStateUpdate` callback is wired up in your client
+    3. WebSocket connection is established (check browser dev tools)
+  </Accordion>
+
+  <Accordion title="Method X is not callable errors" icon="triangle-exclamation">
+    Make sure your methods are decorated with `@callable()`:
+    
+    ```typescript
+    import { callable } from "agents";
+    
+    @callable()
+    increment() {
+      // ...
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Type errors with agent.stub" icon="triangle-exclamation">
+    Add the agent type parameter:
+    
+    ```typescript
+    const agent = useAgent<Counter, CounterState>({
+      agent: "Counter",
+      onStateUpdate: (state) => setCount(state.count)
+    });
+    
+    // Now agent.stub is fully typed
+    agent.stub.increment(); // ✓ TypeScript knows this method exists
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Next Steps
+
+Now that you have a working agent, explore these topics:
+
+<CardGroup cols={2}>
+  <Card
+    title="State Management"
+    icon="database"
+    href="/core/state-management"
+  >
+    Deep dive into `setState()`, `initialState`, and `onStateChanged()`
+  </Card>
+  <Card
+    title="Client SDK"
+    icon="code"
+    href="/client/client-sdk"
+  >
+    Full `useAgent` and `AgentClient` API reference
+  </Card>
+  <Card
+    title="Scheduling"
+    icon="clock"
+    href="/background/scheduling"
+  >
+    Run tasks on a delay, schedule, or cron
+  </Card>
+  <Card
+    title="Agent Class"
+    icon="cube"
+    href="/core/agent-class"
+  >
+    Lifecycle methods, HTTP handlers, and WebSocket events
+  </Card>
+</CardGroup>
+
+### Common Use Cases
+
+| I want to...             | Read...                                  |
+| ------------------------ | ---------------------------------------- |
+| Add AI/LLM capabilities  | [Chat Agents](/ai/chat-agents)          |
+| Expose tools via MCP     | [Creating MCP Servers](/mcp/creating-servers) |
+| Run background tasks     | [Scheduling](/background/scheduling)            |
+| Handle emails            | [Email Routing](/channels/email)              |
+| Use Cloudflare Workflows | [Workflows](/background/workflows)              |

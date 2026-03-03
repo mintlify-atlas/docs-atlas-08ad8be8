@@ -1,122 +1,188 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Cloudflare Agents",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#F6821F",
+    "light": "#FFAD60",
+    "dark": "#E67300"
   },
-  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/cloudflare/agents"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/cloudflare/agents"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
+              "introduction",
               "quickstart",
-              "development"
+              "adding-to-existing-project"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Concepts",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "core/agent-class",
+              "core/state-management",
+              "core/routing",
+              "core/callable-methods",
+              "core/http-websockets",
+              "core/configuration"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Client SDK",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "client/client-sdk",
+              "client/react-hooks",
+              "client/vanilla-js"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "AI Integration",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "ai/chat-agents",
+              "ai/resumable-streaming",
+              "ai/client-tools-continuation",
+              "ai/codemode"
+            ]
+          },
+          {
+            "group": "MCP (Model Context Protocol)",
+            "pages": [
+              "mcp/creating-servers",
+              "mcp/connecting-clients",
+              "mcp/transports",
+              "mcp/securing-servers"
+            ]
+          },
+          {
+            "group": "Background Processing",
+            "pages": [
+              "background/queue",
+              "background/scheduling",
+              "background/workflows",
+              "background/retries"
+            ]
+          },
+          {
+            "group": "Communication Channels",
+            "pages": [
+              "channels/email",
+              "channels/webhooks"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/readonly-connections",
+              "advanced/cross-domain-auth",
+              "advanced/get-current-agent",
+              "advanced/observability",
+              "advanced/human-in-the-loop"
+            ]
+          },
+          {
+            "group": "Migration Guides",
+            "pages": [
+              "migration/ai-sdk-v5",
+              "migration/ai-sdk-v6"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Core API",
             "pages": [
-              "api-reference/introduction"
+              "api/agent-class",
+              "api/routing",
+              "api/state",
+              "api/callable"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Client API",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "api/agent-client",
+              "api/use-agent-hook",
+              "api/use-agent-chat-hook"
+            ]
+          },
+          {
+            "group": "MCP API",
+            "pages": [
+              "api/mcp-agent",
+              "api/mcp-client-manager"
+            ]
+          },
+          {
+            "group": "Scheduling API",
+            "pages": [
+              "api/scheduling",
+              "api/workflows"
+            ]
+          },
+          {
+            "group": "Other APIs",
+            "pages": [
+              "api/email",
+              "api/observability"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Examples",
+        "groups": [
+          {
+            "group": "Getting Started Examples",
+            "pages": [
+              "examples/counter",
+              "examples/chat-bot"
+            ]
+          },
+          {
+            "group": "AI Examples",
+            "pages": [
+              "examples/ai-chat",
+              "examples/dynamic-tools",
+              "examples/codemode"
+            ]
+          },
+          {
+            "group": "MCP Examples",
+            "pages": [
+              "examples/mcp-server",
+              "examples/mcp-client",
+              "examples/x402-payments"
+            ]
+          },
+          {
+            "group": "Integration Examples",
+            "pages": [
+              "examples/email-agent",
+              "examples/github-webhook",
+              "examples/workflows",
+              "examples/tictactoe"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }
