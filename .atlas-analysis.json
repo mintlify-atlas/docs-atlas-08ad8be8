@@ -1,0 +1,204 @@
+{
+  "projectType": "framework",
+  "projectName": "Cloudflare Agents",
+  "projectDescription": "A framework for building persistent, stateful AI agents on Cloudflare Workers powered by Durable Objects.",
+  "theme": "aspen",
+  "primaryColor": "#F6821F",
+  "lightColor": "#FFAD60",
+  "darkColor": "#E67300",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "adding-to-existing-project"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "core/agent-class",
+              "core/state-management",
+              "core/routing",
+              "core/callable-methods",
+              "core/http-websockets",
+              "core/configuration"
+            ]
+          },
+          {
+            "group": "Client SDK",
+            "pages": [
+              "client/client-sdk",
+              "client/react-hooks",
+              "client/vanilla-js"
+            ]
+          },
+          {
+            "group": "AI Integration",
+            "pages": [
+              "ai/chat-agents",
+              "ai/resumable-streaming",
+              "ai/client-tools-continuation",
+              "ai/codemode"
+            ]
+          },
+          {
+            "group": "MCP (Model Context Protocol)",
+            "pages": [
+              "mcp/creating-servers",
+              "mcp/connecting-clients",
+              "mcp/transports",
+              "mcp/securing-servers"
+            ]
+          },
+          {
+            "group": "Background Processing",
+            "pages": [
+              "background/queue",
+              "background/scheduling",
+              "background/workflows",
+              "background/retries"
+            ]
+          },
+          {
+            "group": "Communication Channels",
+            "pages": [
+              "channels/email",
+              "channels/webhooks"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/readonly-connections",
+              "advanced/cross-domain-auth",
+              "advanced/get-current-agent",
+              "advanced/observability",
+              "advanced/human-in-the-loop"
+            ]
+          },
+          {
+            "group": "Migration Guides",
+            "pages": [
+              "migration/ai-sdk-v5",
+              "migration/ai-sdk-v6"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "api/agent-class",
+              "api/routing",
+              "api/state",
+              "api/callable"
+            ]
+          },
+          {
+            "group": "Client API",
+            "pages": [
+              "api/agent-client",
+              "api/use-agent-hook",
+              "api/use-agent-chat-hook"
+            ]
+          },
+          {
+            "group": "MCP API",
+            "pages": [
+              "api/mcp-agent",
+              "api/mcp-client-manager"
+            ]
+          },
+          {
+            "group": "Scheduling API",
+            "pages": [
+              "api/scheduling",
+              "api/workflows"
+            ]
+          },
+          {
+            "group": "Other APIs",
+            "pages": [
+              "api/email",
+              "api/observability"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Examples",
+        "groups": [
+          {
+            "group": "Getting Started Examples",
+            "pages": [
+              "examples/counter",
+              "examples/chat-bot"
+            ]
+          },
+          {
+            "group": "AI Examples",
+            "pages": [
+              "examples/ai-chat",
+              "examples/dynamic-tools",
+              "examples/codemode"
+            ]
+          },
+          {
+            "group": "MCP Examples",
+            "pages": [
+              "examples/mcp-server",
+              "examples/mcp-client",
+              "examples/x402-payments"
+            ]
+          },
+          {
+            "group": "Integration Examples",
+            "pages": [
+              "examples/email-agent",
+              "examples/github-webhook",
+              "examples/workflows",
+              "examples/tictactoe"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Persistent state with automatic sync to connected clients",
+    "Type-safe RPC via @callable decorator",
+    "Real-time WebSocket communication with hibernation",
+    "Scheduling with one-time, recurring, and cron-based tasks",
+    "AI chat with message persistence and resumable streaming",
+    "MCP server and client capabilities",
+    "Workflows integration for durable multi-step tasks",
+    "Email routing via Cloudflare Email Routing",
+    "React hooks (useAgent, useAgentChat) and vanilla JS client",
+    "Built on Cloudflare Durable Objects"
+  ],
+  "publicApiSurface": [
+    "Agent class (base class for all agents)",
+    "routeAgentRequest (routing function)",
+    "@callable() decorator",
+    "setState() / state management",
+    "schedule() / scheduling API",
+    "useAgent() React hook",
+    "useAgentChat() React hook",
+    "AgentClient (vanilla JS client)",
+    "McpAgent (MCP server base class)",
+    "MCPClientManager (MCP client)",
+    "AgentWorkflow (workflow integration)",
+    "emailRouter / email routing",
+    "getCurrentAgent()",
+    "observability events"
+  ]
+}
