@@ -142,8 +142,8 @@ In v6, these check both static and dynamic tool parts. For the old behavior, use
 
 | Deprecated | Replacement |
 | --- | --- |
-| `toolsRequiringConfirmation` | [`needsApproval`](/human-in-the-loop) on server tools |
-| `experimental_automaticToolResolution` | [`onToolCall`](/client-tools-continuation) callback |
+| `toolsRequiringConfirmation` | [`needsApproval`](/advanced/human-in-the-loop) on server tools |
+| `experimental_automaticToolResolution` | [`onToolCall`](/ai/client-tools-continuation) callback |
 | `addToolResult()` | `addToolOutput()` or `addToolApprovalResponse()` |
 
 <Note>
@@ -195,5 +195,5 @@ In v6, these check both static and dynamic tool parts. For the old behavior, use
 ## Further reading
 
 - [Official AI SDK v6 migration guide](https://ai-sdk.dev/docs/migration-guides/migration-guide-6-0)
-- [Human in the Loop](/human-in-the-loop) - `needsApproval` and `addToolApprovalResponse`
-- [Client Tools](/client-tools-continuation) - `onToolCall` and auto-continuation
+- [Human in the Loop](/advanced/human-in-the-loop) - `needsApproval` and `addToolApprovalResponse`
+- [Client Tools](/ai/client-tools-continuation) - `onToolCall` and auto-continuation
